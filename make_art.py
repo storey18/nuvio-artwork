@@ -24,6 +24,10 @@ ROWS = {
         ("tv", {"sort_by": "popularity.desc", "vote_count.gte": 80, "vote_count.lte": 600, "vote_average.gte": 8,
                 "first_air_date.gte": "2000-01-01", "first_air_date.lte": "2023-12-31", "with_original_language": "en",
                 "without_genres": "16|10762|10763|10764|10766|10767", **TV})]},
+    "war": {"queries": [("movie", {"sort_by": "vote_count.desc", "with_genres": "10752", "without_genres": "16|878", "vote_count.gte": 500, **MOVIE}),
+                        ("tv", {"sort_by": "vote_count.desc", "with_genres": "10768", "without_genres": "16|10765", "vote_count.gte": 80, **TV})]},
+    "classics": {"queries": [("movie", {"sort_by": "vote_count.desc", "primary_release_date.lte": "1979-12-31", "without_genres": "16", "vote_average.gte": 7.3, **MOVIE}),
+                             ("movie", {"sort_by": "vote_count.desc", "primary_release_date.lte": "1965-12-31", "without_genres": "16", "vote_average.gte": 7.3, **MOVIE})]},
     # TMDB ids of recent Best Picture winners are looked up by title and year.
     "best-picture": {"titles": [("Anora", 2024), ("Oppenheimer", 2023), ("Everything Everywhere All at Once", 2022), ("CODA", 2021),
         ("Nomadland", 2021), ("Parasite", 2019), ("Green Book", 2018), ("The Shape of Water", 2017), ("Moonlight", 2016),
@@ -95,15 +99,6 @@ def wall(tiles):
     mask = ImageChops.multiply(fade.resize((W, H)), low.resize((W, H)))
     return Image.composite(im, Image.new("RGB", (W, H), (8, 9, 12)), mask)
 
-def logo_tile(pid):
-    data = json.loads(get(API + "providers?type=movie&watch_region=AU"))["providers"]
-    path = next(p["logo_path"] for p in data if p["provider_id"] == pid)
-    logo = Image.open(io.BytesIO(get(IMG + "original" + path))).convert("RGB")
-    s = 380
-    tile = Image.new("RGBA", (1280, 720), (18, 19, 24, 255))
-    tile.alpha_composite(rounded(logo, (s, s), 64), ((1280 - s) // 2, (720 - s) // 2))
-    return tile.convert("RGB")
-
 def main():
     OUT.mkdir(exist_ok=True); failed = []
     for name, row in ROWS.items():
@@ -112,8 +107,6 @@ def main():
             if len(tiles) < 12:
                 raise RuntimeError(f"only {len(tiles)} posters")
             wall(tiles).save(OUT / f"{name}.jpg", quality=86)
-            if "logo" in row:
-                logo_tile(row["logo"]).save(OUT / f"{name}-logo.png")
             print(name, len(tiles), "posters")
         except Exception as e:      # keep last month's picture if a source is down
             failed.append(name); print(name, "FAILED:", e, file=sys.stderr)
