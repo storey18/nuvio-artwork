@@ -3,7 +3,7 @@ import glob, io, json, os, sys, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
-from make_art import API, IMG, OUT, get, discover
+from make_art import API, IMG, OUT, get
 
 TILES = OUT / "tiles"
 M, T = "movie", "tv"
@@ -40,28 +40,19 @@ P = {
  "world-russian": ("Russian", M, "Come and See", 1985), "world-spanish": ("Spanish", M, "Pan's Labyrinth", 2006),
  "world-turkish": ("Turkish", M, "Miracle in Cell No. 7", 2019),
 }
-LANG = {"brazilian": "pt", "chinese": "zh", "french": "fr", "german": "de", "indian": "te", "italian": "it", "japanese": "ja", "korean": "ko",
-        "latin-american": "es", "nordic": "da", "russian": "ru", "spanish": "es", "turkish": "tr", "k-drama": "ko", "martial-arts": "zh", "anime": "ja"}
 norm = lambda s: "".join(ch for ch in s.lower() if ch.isalnum())
 
 def backdrop(slug, kind, title, year):
-    lang = next((v for k, v in LANG.items() if slug.endswith(k)), None)
-    dates = ("primary_release_date" if kind == M else "first_air_date")
-    seen = []
-    for page in range(1, 7):
-        q = {"sort_by": "vote_count.desc", dates + ".gte": f"{year-1}-01-01", dates + ".lte": f"{year+1}-12-31", "page": page}
-        if lang: q["with_original_language"] = lang
-        if slug == "genres-talk": q["with_genres"] = "10767"
-        if slug == "genres-reality": q["with_genres"] = "10764"
-        if slug == "genres-documentary": q["with_genres"] = "99"
-        res = discover(kind, q)
-        for r in res:
-            name = r.get("title") or r.get("name") or ""
-            seen.append(name)
-            if norm(name) == norm(title) and r.get("backdrop_path"):
-                return r["backdrop_path"]
-        if not res: break
-    raise LookupError(f"{title} not in {len(set(seen))} results, e.g. {seen[:4]}")
+    """Wide still for a title, matched on exact name and nearest year."""
+    k = "movie" if kind == M else "series"
+    found = json.loads(get(f"https://v3-cinemeta.strem.io/catalog/{k}/top/search={urllib.parse.quote(title)}.json"))["metas"]
+    def when(m):
+        d = "".join(ch for ch in str(m.get("releaseInfo") or m.get("year") or "")[:4] if ch.isdigit())
+        return int(d) if d else 0
+    hits = [m for m in found if norm(m.get("name", "")) == norm(title) and abs(when(m) - year) <= 1]
+    if not hits:
+        raise LookupError(f"{title}: got {[(m.get('name'), when(m)) for m in found[:5]]}")
+    return f"https://images.metahub.space/background/large/{min(hits, key=lambda m: abs(when(m) - year))['id']}/img"
 
 FONT = next(iter(sorted(glob.glob("/usr/share/fonts/**/Inter-Bold.*", recursive=True))), None) or \
        next(iter(sorted(glob.glob("/usr/share/fonts/**/Inter*.tt*", recursive=True))), None)
@@ -83,7 +74,7 @@ def one(item):
     out = TILES / f"{slug}.jpg"
     if out.exists() and not os.environ.get("REBUILD"): return None
     try:
-        tile(Image.open(io.BytesIO(get(IMG + "w1280" + backdrop(slug, kind, title, year)))), label).save(out, quality=88)
+        tile(Image.open(io.BytesIO(get(backdrop(slug, kind, title, year)))), label).save(out, quality=88)
     except Exception as e:
         return f"{slug}: {e}"
 
