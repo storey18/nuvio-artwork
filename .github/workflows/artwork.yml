@@ -2,7 +2,7 @@ name: Refresh artwork
 on:
   schedule: [{cron: "17 5 2 * *"}]
   workflow_dispatch:
-  push: {paths: [make_art.py, .github/workflows/artwork.yml]}
+  push: {paths: [make_art.py, make_tiles.py, .github/workflows/artwork.yml]}
 permissions: {contents: write}
 jobs:
   build:
@@ -11,8 +11,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install pillow
+      - run: sudo apt-get install -y -qq fonts-inter && pip install pillow
       - run: python make_art.py
+      - run: python make_tiles.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
