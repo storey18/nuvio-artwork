@@ -23,7 +23,7 @@ P = {
  "genres-thriller": ("Thriller", M, "No Country for Old Men", 2007), "genres-tv": ("TV", T, "Yellowstone", 2018),
  "genres-war": ("War", M, "1917", 2019), "genres-western": ("Western", M, "Unforgiven", 1992),
  "themes-time-travel": ("Time Travel", M, "Back to the Future", 1985), "themes-revenge": ("Revenge", M, "John Wick", 2014),
- "themes-spy": ("Spy", M, "Skyfall", 2012), "themes-magic": ("Magic", M, "Harry Potter and the Prisoner of Azkaban", 2004),
+ "themes-spy": ("Spy", M, "Mission: Impossible - Fallout", 2018), "themes-magic": ("Magic", M, "Harry Potter and the Prisoner of Azkaban", 2004),
  "themes-k-drama": ("K-Drama", T, "Crash Landing on You", 2019), "themes-treasure-hunt": ("Treasure Hunt", M, "Raiders of the Lost Ark", 1981),
  "themes-romantic-comedy": ("Romantic Comedy", M, "Crazy, Stupid, Love.", 2011), "themes-coming-of-age": ("Coming of Age", M, "Stand by Me", 1986),
  "themes-superhero": ("Superhero", M, "The Dark Knight", 2008), "themes-space": ("Space", M, "Interstellar", 2014),

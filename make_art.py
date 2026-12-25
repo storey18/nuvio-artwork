@@ -25,7 +25,7 @@ ROWS = {
                 "first_air_date.gte": "2000-01-01", "first_air_date.lte": "2023-12-31", "with_original_language": "en",
                 "without_genres": "16|10762|10763|10764|10766|10767", **TV})]},
     "war": {"queries": [("movie", {"sort_by": "vote_count.desc", "with_genres": "10752", "without_genres": "16|878", "vote_count.gte": 500, **MOVIE}),
-                        ("tv", {"sort_by": "vote_count.desc", "with_genres": "10768", "without_genres": "16|10765", "vote_count.gte": 80, **TV})]},
+                        ("tv", {"sort_by": "vote_count.desc", "with_genres": "10768", "with_keywords": "1956", "without_genres": "16|10765", "vote_count.gte": 25, **TV})]},
     "classics": {"queries": [("movie", {"sort_by": "vote_count.desc", "primary_release_date.lte": "1979-12-31", "without_genres": "16", "vote_average.gte": 7.3, **MOVIE}),
                              ("movie", {"sort_by": "vote_count.desc", "primary_release_date.lte": "1965-12-31", "without_genres": "16", "vote_average.gte": 7.3, **MOVIE})]},
     # TMDB ids of recent Best Picture winners are looked up by title and year.
